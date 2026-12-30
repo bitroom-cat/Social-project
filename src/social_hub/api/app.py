@@ -12,6 +12,7 @@ from sentry_sdk.integrations.fastapi import FastApiIntegration
 from sentry_sdk.integrations.starlette import StarletteIntegration
 
 from social_hub import __version__
+from social_hub.api.routes_oauth import oauth_router
 from social_hub.config import get_settings
 from social_hub.core.schemas import (
     ApprovePlanRequest,
@@ -74,6 +75,8 @@ def create_app() -> FastAPI:
     # Serve uploaded media locally for previews
     media_dir = settings.media_path
     app.mount("/media", StaticFiles(directory=str(media_dir)), name="media")
+
+    app.include_router(oauth_router)
 
     # ------------------------------------------------------------------
     # HTML Pages (Readable Deployment Home & Interactive /test Workbench)

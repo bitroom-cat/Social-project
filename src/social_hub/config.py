@@ -45,6 +45,20 @@ class Settings(BaseSettings):
     default_stagger_minutes: int = 30
     caption_similarity_warn_threshold: float = 0.85
 
+    # OAuth2 Credentials (Optional — required only for live account linking)
+    meta_client_id: str = ""
+    meta_client_secret: str = ""
+    meta_redirect_uri: str = ""
+    x_client_id: str = ""
+    x_client_secret: str = ""
+    x_redirect_uri: str = ""
+    linkedin_client_id: str = ""
+    linkedin_client_secret: str = ""
+    linkedin_redirect_uri: str = ""
+    reddit_client_id: str = ""
+    reddit_client_secret: str = ""
+    reddit_redirect_uri: str = ""
+
     @property
     def media_path(self) -> Path:
         path = Path(self.local_media_dir)
