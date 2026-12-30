@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ app_name }} — Live Deployment</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131b2e;
+      --border: #24314f;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --accent: #4f8cff;
+      --accent-hover: #6aa0ff;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #172342, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--muted);
+    }
+    .badge.ok { border-color: rgba(34,197,94,0.4); color: #86efac; }
+    .badge.warn { border-color: rgba(245,158,11,0.4); color: #fcd34d; }
+    h1 {
+      font-size: 2.3rem;
+      margin: 0 0 10px;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 720px;
+      margin: 0 0 28px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 12px 20px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+      margin-bottom: 32px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card h2, .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+    }
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .meta {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: #b7c6e4;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      background: rgba(79,140,255,0.12);
+      border: 1px solid rgba(79,140,255,0.28);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    code {
+      background: rgba(255,255,255,0.07);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.88em;
+    }
+    footer {
+      margin-top: 40px;
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="badge-row">
+      <span class="badge ok">● Backend Online (v{{ version }})</span>
+      <span class="badge">Env: {{ app_env }}</span>
+      {% if dry_run_mode %}
+      <span class="badge warn">DRY-RUN MODE ACTIVE (Safe Testing)</span>
+      {% endif %}
+      {% if require_human_approval %}
+      <span class="badge ok">Human Approval Gate: ON</span>
+      {% endif %}
+    </div>
+
+    <h1>{{ app_name }}</h1>
+    <p class="subtitle">
+      Agent-connected multi-platform social media publishing hub. Upload photos or videos once,
+      let any AI agent (Gemini, Claude, Antigravity, Codex, ChatGPT) tailor captions and formats,
+      review &amp; approve, and publish safely across platforms.
+    </p>
+
+    <div class="cta-row">
+      <a class="btn btn-primary" href="/test">Open Interactive Testing Page (/test) →</a>
+      <a class="btn btn-secondary" href="/docs">OpenAPI Swagger Docs (/docs)</a>
+      <a class="btn btn-secondary" href="/health">Health JSON (/health)</a>
+      <a class="btn btn-secondary" href="/openapi.json">OpenAPI Schema (/openapi.json)</a>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Upload Once</h2>
+        <p>Drop 5–6 photos or a video with a short brief via <code>POST /api/v1/campaigns</code> or the <code>/test</code> workbench. Assets are automatically inspected for resolution and aspect ratio.</p>
+      </div>
+      <div class="card">
+        <h2>2. Connect Any AI Agent</h2>
+        <p>Agents connect via <strong>OpenAPI 3.1</strong> (ChatGPT Actions, Gemini) or <strong>MCP</strong> (Claude, Antigravity, Codex) to draft platform-specific variants.</p>
+      </div>
+      <div class="card">
+        <h2>3. Anti-Spam &amp; Approval Gate</h2>
+        <p>Pre-flight validators check caption limits, media counts, subreddit rules, and cross-platform copy similarity before human approval.</p>
+      </div>
+    </div>
+
+    <h2 style="margin-bottom: 14px;">Supported Platform Adapters</h2>
+    <div class="grid">
+      {% for p in platforms %}
+      <div class="card">
+        <h3>{{ p.display_name }}</h3>
+        <p>{{ p.notes }}</p>
+        <div class="meta">
+          <span class="pill">Max chars: {{ p.max_caption_length }}</span>
+          <span class="pill">Max images: {{ p.max_images }}</span>
+          <span class="pill">Rec. hashtags: {{ p.recommended_hashtags }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <footer>
+      <span>Deployed with FastAPI + Render Blueprint</span>
+      <span>Endpoints: <code>/</code> · <code>/test</code> · <code>/docs</code> · <code>/health</code></span>
+    </footer>
+  </div>
+</body>
+</html>

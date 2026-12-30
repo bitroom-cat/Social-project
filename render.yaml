@@ -1,0 +1,37 @@
+# Render Blueprint Specification
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: social-automation-hub
+    runtime: python
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt && pip install -e .
+    startCommand: uvicorn social_hub.api.app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.6"
+      - key: APP_ENV
+        value: "production"
+      - key: DRY_RUN_MODE
+        value: "true"
+      - key: REQUIRE_HUMAN_APPROVAL
+        value: "true"
+      - key: STORAGE_BACKEND
+        value: "local"
+      - key: LOCAL_MEDIA_DIR
+        value: "/tmp/social_hub_media"
+      - key: DATABASE_URL
+        value: "sqlite+aiosqlite:////tmp/social_hub.db"
+      - key: ENCRYPTION_KEY
+        generateValue: true
+      - key: AGENT_API_KEY_SALT
+        generateValue: true
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: ICHNOIS_DSN
+        value: "https://pk_live_pIUb7tCpUcpE249EmZClGmYvAzX_45KA@ingest.shahtalai.in/100007"
+      - key: ICHNOIS_SERVICE_NAME
+        value: "social automation"

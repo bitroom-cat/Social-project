@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Workbench — {{ app_name }}</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131b2e;
+      --card-2: #0f1627;
+      --border: #24314f;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --accent: #4f8cff;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    h2 { margin: 0 0 12px; font-size: 1.08rem; }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      margin-top: 12px;
+    }
+    input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .btn {
+      margin-top: 14px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-ok { background: #16a34a; }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      margin-left: 8px;
+    }
+    .platforms-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .platform-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .thumb-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .thumb {
+      width: 110px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .thumb img {
+      width: 100%;
+      height: 74px;
+      object-fit: cover;
+      border-radius: 5px;
+      display: block;
+      margin-bottom: 5px;
+    }
+    pre {
+      background: #070b15;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      overflow-x: auto;
+      font-size: 0.8rem;
+      color: #c7d6f3;
+      max-height: 540px;
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .pill-ok { background: rgba(34,197,94,0.18); color: #86efac; }
+    .pill-warn { background: rgba(245,158,11,0.18); color: #fcd34d; }
+    .pill-err { background: rgba(239,68,68,0.18); color: #fca5a5; }
+    .variant-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h1>Interactive Testing Workbench (<code>/test</code>)</h1>
+        <span style="color: var(--muted); font-size: 0.88rem;">
+          Test the full Campaign → Media Upload → Pre-Flight Validation → Dry-Run Publish flow live.
+        </span>
+      </div>
+      <div>
+        <a href="/">← Home</a> &nbsp;|&nbsp;
+        <a href="/docs">API Docs</a>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div>
+        <!-- Step 1: Create Campaign & Upload Media -->
+        <div class="card">
+          <h2>Step 1 — Create Campaign &amp; Upload Photos / Video</h2>
+          <label for="title">Campaign Title</label>
+          <input id="title" type="text" value="Spring Product Launch" />
+
+          <label for="brief">Marketer Brief (optional instructions for AI agent)</label>
+          <textarea id="brief">Launching our new eco-friendly collection! 20% off until Friday. Mention @partnerbrand.</textarea>
+
+          <label for="files">Upload 1–6 Photos or Video (optional for quick test)</label>
+          <input id="files" type="file" multiple accept="image/*,video/*" />
+
+          <button class="btn" onclick="createCampaignAndUpload()">1. Create Campaign &amp; Upload</button>
+          <div id="campaignStatus" style="margin-top: 10px; font-size: 0.88rem; color: var(--muted);"></div>
+          <div id="thumbGrid" class="thumb-grid"></div>
+        </div>
+
+        <!-- Step 2: Select Platforms & Stage Plan -->
+        <div class="card">
+          <h2>Step 2 — Draft Variants &amp; Run Compliance Validation</h2>
+          <label>Select Target Platforms</label>
+          <div class="platforms-grid">
+            {% for p in platforms %}
+            <label class="platform-chip" style="margin: 0;">
+              <input type="checkbox" class="platform-cb" value="{{ p.platform_id.value }}"
+                {% if p.platform_id.value in ['facebook', 'instagram', 'linkedin', 'x'] %}checked{% endif %} />
+              {{ p.display_name }}
+            </label>
+            {% endfor %}
+          </div>
+
+          <label for="baseCaption">Base Caption (automatically tailored per platform for this test)</label>
+          <textarea id="baseCaption">Excited to unveil our Spring Collection! Crafted for everyday comfort with 20% launch savings through Friday.</textarea>
+
+          <label for="subreddit">Reddit Subreddit (only used if Reddit is checked)</label>
+          <input id="subreddit" type="text" placeholder="e.g. ourbrand" value="ourbrand" />
+
+          <button id="btnStage" class="btn" onclick="stagePlan()" disabled>2. Stage &amp; Validate Plan</button>
+        </div>
+
+        <!-- Step 3: Approve & Dry-Run Publish -->
+        <div class="card">
+          <h2>Step 3 — Human Approval &amp; Staggered Dry-Run Publish</h2>
+          <label for="stagger">Stagger Interval Between Platforms (minutes)</label>
+          <input id="stagger" type="number" value="30" min="0" max="1440" />
+
+          <button id="btnApprove" class="btn btn-ok" onclick="approvePlan()" disabled>
+            3. Approve &amp; Dry-Run Publish
+          </button>
+          <div id="planSummary" style="margin-top: 12px;"></div>
+        </div>
+
+        <!-- Step 4: Telemetry Verification -->
+        <div class="card">
+          <h2>Telemetry Check — Ichnois / Sentry</h2>
+          <p style="margin: 0 0 8px; font-size: 0.86rem; color: var(--muted);">
+            Send a deliberate test error to verify crash telemetry reaches Ichnois.
+          </p>
+          <button class="btn" style="background: #dc2626;" onclick="triggerTelemetryTest(true)">
+            Send Captured Test Error
+          </button>
+          <button class="btn btn-ghost" onclick="triggerTelemetryTest(false)">
+            Trigger Unhandled 500 Crash
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Column: Live API Output -->
+      <div>
+        <div class="card" style="position: sticky; top: 20px;">
+          <h2>Live Backend JSON Response</h2>
+          <p style="margin: 0 0 10px; font-size: 0.85rem; color: var(--muted);">
+            Every click calls the real FastAPI backend endpoints (<code>/api/v1/...</code>).
+          </p>
+          <pre id="jsonOut">{
+  "ready": true,
+  "hint": "Click '1. Create Campaign & Upload' to begin."
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let activeCampaign = null;
+    let activePlan = null;
+
+    function showJson(obj) {
+      document.getElementById("jsonOut").textContent = JSON.stringify(obj, null, 2);
+    }
+
+    async function createCampaignAndUpload() {
+      const title = document.getElementById("title").value.trim() || "Untitled Campaign";
+      const brief = document.getElementById("brief").value.trim();
+      const statusEl = document.getElementById("campaignStatus");
+      statusEl.textContent = "Creating campaign...";
+
+      const res = await fetch("/api/v1/campaigns", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, brief, created_by: "test-workbench" })
+      });
+      const campaign = await res.json();
+      if (!res.ok) {
+        showJson(campaign);
+        statusEl.textContent = "Error creating campaign.";
+        return;
+      }
+
+      const fileInput = document.getElementById("files");
+      if (fileInput.files.length > 0) {
+        statusEl.textContent = `Uploading ${fileInput.files.length} file(s)...`;
+        const fd = new FormData();
+        for (const f of fileInput.files) {
+          fd.append("files", f);
+        }
+        const upRes = await fetch(`/api/v1/campaigns/${campaign.campaign_id}/media`, {
+          method: "POST",
+          body: fd
+        });
+        const uploaded = await upRes.json();
+        if (upRes.ok) {
+          campaign.assets = uploaded;
+        }
+      }
+
+      activeCampaign = campaign;
+      document.getElementById("btnStage").disabled = false;
+      statusEl.innerHTML = `<span class="status-pill pill-ok">Created ${campaign.campaign_id}</span> (${campaign.assets.length} asset(s))`;
+      renderThumbs(campaign.assets);
+      showJson(campaign);
+    }
+
+    function renderThumbs(assets) {
+      const grid = document.getElementById("thumbGrid");
+      grid.innerHTML = "";
+      for (const a of assets) {
+        const div = document.createElement("div");
+        div.className = "thumb";
+        const preview = a.media_kind === "image"
+          ? `<img src="${a.url}" alt="${a.filename}" />`
+          : `<div style="height:74px;display:flex;align-items:center;justify-content:center;background:#1a2540;border-radius:5px;margin-bottom:5px;">🎬 VIDEO</div>`;
+        const dims = a.width ? `${a.width}×${a.height} (${a.aspect_ratio})` : `${Math.round(a.size_bytes/1024)} KB`;
+        div.innerHTML = `${preview}<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${a.filename}</div><div>${dims}</div>`;
+        grid.appendChild(div);
+      }
+    }
+
+    function tailorCaption(platform, base) {
+      if (platform === "x") return `${base.slice(0, 210)} ✨ Details below 👇`;
+      if (platform === "linkedin") return `Behind the scenes of our latest release:\n\n${base}\n\nWhat do you think of this direction?`;
+      if (platform === "instagram") return `✨ ${base} Tap the link in bio to explore!`;
+      if (platform === "reddit") return `Sharing our latest spring build & design notes: ${base}`;
+      return `Big news! ${base} Shop directly via our website.`;
+    }
+
+    async function stagePlan() {
+      if (!activeCampaign) return;
+      const base = document.getElementById("baseCaption").value.trim();
+      const subreddit = document.getElementById("subreddit").value.trim();
+      const selected = Array.from(document.querySelectorAll(".platform-cb:checked")).map(cb => cb.value);
+
+      if (selected.length === 0) {
+        alert("Please select at least one platform.");
+        return;
+      }
+
+      const assetIds = activeCampaign.assets.map(a => a.asset_id);
+      const variants = selected.map(p => ({
+        platform: p,
+        caption: tailorCaption(p, base),
+        hashtags: p === "reddit" ? [] : (p === "x" ? ["#Launch"] : ["#SpringLaunch", "#ProductDesign"]),
+        mentions: ["@partnerbrand"],
+        asset_ids: assetIds,
+        subreddit: p === "reddit" ? (subreddit || null) : null
+      }));
+
+      const res = await fetch("/api/v1/plans", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          campaign_id: activeCampaign.campaign_id,
+          variants,
+          created_by_agent: "test-workbench-ui"
+        })
+      });
+      const plan = await res.json();
+      activePlan = plan;
+      document.getElementById("btnApprove").disabled = !res.ok;
+      renderPlanSummary(plan);
+      showJson(plan);
+    }
+
+    async function approvePlan() {
+      if (!activePlan) return;
+      const stagger = parseInt(document.getElementById("stagger").value || "30", 10);
+      const res = await fetch(`/api/v1/plans/${activePlan.plan_id}/approve`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ approved_by: "marketer", stagger_minutes: stagger })
+      });
+      const plan = await res.json();
+      activePlan = plan;
+      renderPlanSummary(plan);
+      showJson(plan);
+    }
+
+    async function triggerTelemetryTest(captureOnly) {
+      const url = `/api/v1/telemetry/test-error?capture_only=${captureOnly}`;
+      const res = await fetch(url);
+      let body;
+      try {
+        body = await res.json();
+      } catch {
+        body = { http_status: res.status, message: "Unhandled 500 triggered & sent to Ichnois." };
+      }
+      showJson(body);
+    }
+
+    function renderPlanSummary(plan) {
+      const el = document.getElementById("planSummary");
+      if (!plan || !plan.variants) return;
+      let html = `<div><strong>Plan:</strong> <code>${plan.plan_id}</code> &nbsp; <span class="status-pill pill-ok">${plan.status}</span></div>`;
+      if (plan.compliance_warnings && plan.compliance_warnings.length) {
+        for (const w of plan.compliance_warnings) {
+          html += `<div style="margin-top:6px;"><span class="status-pill pill-warn">⚠ ${w.message}</span></div>`;
+        }
+      }
+      for (const v of plan.variants) {
+        const pillClass = v.status.includes("ERROR") || v.status === "BLOCKED" ? "pill-err" : "pill-ok";
+        html += `<div class="variant-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${v.platform.toUpperCase()}</strong>
+            <span class="status-pill ${pillClass}">${v.status}</span>
+          </div>
+          <div style="font-size:0.85rem;color:#c7d6f3;margin-top:6px;">${v.caption}</div>
+          ${v.permalink ? `<div style="font-size:0.78rem;color:#86efac;margin-top:5px;">Mock URL: ${v.permalink}</div>` : ""}
+          ${v.issues.map(i => `<div style="font-size:0.78rem;margin-top:4px;color:${i.level === 'error' ? '#fca5a5' : '#fcd34d'};">• [${i.level.toUpperCase()}] ${i.message}</div>`).join("")}
+        </div>`;
+      }
+      el.innerHTML = html;
+    }
+  </script>
+</body>
+</html>
